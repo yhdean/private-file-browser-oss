@@ -35,6 +35,19 @@ sudo bash setup.sh install
 
 上传限制为每次最多 50 个文件、每个文件 512 MiB、单次请求约 520 MiB；同名文件不会覆盖。在线编辑限制为 1 MiB。批量文件操作、多用户和两步验证尚未实现。
 
+## 新版 Web 界面（Vue 3）
+
+仓库包含基于 Vue 3 + TypeScript + Tailwind CSS 的新版前端（源码位于 [`frontend/`](frontend/)，构建产物位于 `web/`）。
+部署后访问 `https://files.example.com/` 会自动进入新界面 `/_ui/`；新界面通过 `api.py` 提供的 `/_api/*` JSON 接口工作，
+登录、上传、分享、回收站、在线编辑等全部功能与原版一致，分享链接仍使用原有的只读页面。
+如需临时使用旧版页面，可访问 `/?legacy=1` 或 `/_login?legacy=1`。
+
+修改前端后重新构建：
+
+```bash
+cd frontend && npm install && npm run build   # 输出到 ../web
+```
+
 ## 配置与运维
 
 主配置位于 `/etc/private-file-browser.env`，其中密码使用 Werkzeug 哈希保存。修改配置后运行：

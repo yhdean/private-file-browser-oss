@@ -28,6 +28,13 @@ apt-get install -y python3-venv acl nginx certbot python3-certbot-nginx
 id privatefiles >/dev/null 2>&1 || useradd --system --no-create-home --shell /usr/sbin/nologin privatefiles
 install -d -m 755 /opt/private-file-browser
 install -m 644 app.py /opt/private-file-browser/app.py
+install -m 644 api.py /opt/private-file-browser/api.py
+# Vue 前端构建产物（web/），由 Flask 在 /_ui/ 下提供
+if [[ -f web/index.html ]]; then
+    rm -rf /opt/private-file-browser/web
+    cp -r web /opt/private-file-browser/web
+    find /opt/private-file-browser/web -type d -exec chmod 755 {} + -o -type f -exec chmod 644 {} +
+fi
 python3 -m venv /opt/private-file-browser/venv
 /opt/private-file-browser/venv/bin/pip install 'Flask>=3.1,<4' 'gunicorn>=23,<24'
 parent=$(dirname "$SHARED_ROOT")

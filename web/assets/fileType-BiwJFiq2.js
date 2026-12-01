@@ -1,0 +1,11 @@
+import{c as i,d as c,a as o,b as s,t as a,j as l,P as d,e as m,o as r}from"./index-MXr-PD0x.js";import{_ as p}from"./UserMenu.vue_vue_type_script_setup_true_lang-DibQnxMf.js";/**
+ * @license lucide-vue-next v0.468.0 - ISC
+ *
+ * This source code is licensed under the ISC license.
+ * See the LICENSE file in the root directory of this source tree.
+ */const C=i("LoaderCircleIcon",[["path",{d:"M21 12a9 9 0 1 1-6.219-8.56",key:"13zald"}]]);/**
+ * @license lucide-vue-next v0.468.0 - ISC
+ *
+ * This source code is licensed under the ISC license.
+ * See the LICENSE file in the root directory of this source tree.
+ */const I=i("XIcon",[["path",{d:"M18 6 6 18",key:"1bl5f8"}],["path",{d:"m6 6 12 12",key:"d8bk6v"}]]),u={class:"flex items-center gap-4 px-4 pt-4 lg:px-6 lg:pt-6"},f={class:"min-w-0"},h={class:"text-lg font-bold text-ink-900 lg:text-xl"},g={key:0,class:"mt-1 text-[13px] text-ink-500"},v={class:"ml-auto flex items-center gap-3"},_={class:"hidden lg:block"},E=c({__name:"PageHeader",props:{title:{},subtitle:{}},setup(e){return(n,t)=>(r(),o("div",u,[s("div",f,[s("h1",h,a(e.title),1),e.subtitle?(r(),o("p",g,a(e.subtitle),1)):l("",!0)]),s("div",v,[d(n.$slots,"default"),s("div",_,[m(p)])])]))}}),x=new Set(["html","htm","xml","js","mjs","cjs","ts","tsx","jsx","vue","py","sh","bash","zsh","go","java","c","h","cpp","hpp","rs","rb","php","css","scss","less","sql"]),b=new Set(["txt","md","markdown","yaml","yml","json","csv","tsv","log","ini","conf","toml","env","properties"]),k=new Set(["png","jpg","jpeg","gif","webp","svg","bmp","ico"]),w=new Set(["mp4","webm","mov","mkv","avi"]),j=new Set(["mp3","wav","ogg","flac","m4a"]),y=new Set(["zip","rar","7z","tar","gz","tgz","bz2","xz"]);function L(e,n=!1){if(n)return"folder";const t=e.includes(".")?e.split(".").pop().toLowerCase():"";return x.has(t)?"code":b.has(t)?"text":k.has(t)?"image":w.has(t)?"video":j.has(t)?"audio":y.has(t)?"archive":t==="pdf"?"pdf":"other"}function V(e){return["html","htm","xml","svg","vue"].includes(e)?"html":["yaml","yml","toml","ini","conf","properties","env"].includes(e)?"yaml":e==="json"?"json":["md","markdown"].includes(e)?"markdown":["css","scss","less"].includes(e)?"css":["txt","log","csv","tsv"].includes(e)?"plain":"code"}export{C as L,I as X,E as _,L as f,V as l};

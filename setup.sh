@@ -43,7 +43,7 @@ else
     umask 077
     install -d -m 700 /var/backups/private-file-browser
     backup=$(mktemp -d /var/backups/private-file-browser/update-XXXXXXXX)
-    for path in "$config" /opt/private-file-browser/app.py \
+    for path in "$config" /opt/private-file-browser/app.py /opt/private-file-browser/api.py \
         /etc/systemd/system/private-file-browser.service \
         /etc/nginx/sites-available/private-file-browser; do
         if [[ -f $path ]]; then cp -a "$path" "$backup/"; fi

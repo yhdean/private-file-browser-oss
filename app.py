@@ -104,7 +104,8 @@ def authenticate():
     global SETTINGS
     SETTINGS=load_settings()
     g.can_write=False; g.key=''; g.shared=False
-    if request.endpoint=='login': return
+    if request.endpoint in ('login','spa','api.get_session','api.login','static'): return
+    api_req = request.path.startswith('/_api/')
     keys=request.args.getlist('key')
     if keys:
         if len(keys)!=1 or request.method not in ('GET','HEAD'): abort(403)
@@ -122,9 +123,16 @@ def authenticate():
         g.share_root = p
         g.shared=True; return
     if session.get('auth')!=hashlib.sha256(ADMIN_HASH.encode()).hexdigest():
+        if api_req: abort(401, '请先登录')
         if request.method=='GET': return redirect(url_for('login'))
         abort(403)
     g.can_write=True
+    if api_req:
+        if request.method in ('POST','PUT','DELETE','PATCH'):
+            if request.headers.get('Sec-Fetch-Site') in ('cross-site','same-site'): abort(403)
+            if not csrf() or not hmac.compare_digest(request.headers.get('X-CSRF-Token',''),csrf()): abort(403)
+            if request.endpoint!='api.upload' and (request.content_length is not None and request.content_length>4*1024*1024): abort(413)
+        return
     if request.method=='POST':
         if request.headers.get('Sec-Fetch-Site') in ('cross-site','same-site'): abort(403)
         if not csrf() or not hmac.compare_digest(request.form.get('csrf',''),csrf()): abort(403)
@@ -136,6 +144,8 @@ def headers(response):
     response.headers['Cache-Control'] = 'private, no-store'
     response.headers['X-Content-Type-Options'] = 'nosniff'
     response.headers['X-Frame-Options'] = 'DENY'
+    if request.endpoint == 'spa':
+        response.headers['Content-Security-Policy'] = "default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self'; frame-src 'self' blob: about:; form-action 'self'; base-uri 'none'; frame-ancestors 'none'"
     if 'Content-Security-Policy' not in response.headers:
         response.headers['Content-Security-Policy'] = "default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src 'self'; media-src 'self'; connect-src 'self'; form-action 'self'; base-uri 'none'; frame-ancestors 'none'"
     if request.endpoint == 'edit_text':
@@ -400,6 +410,7 @@ def preview_text(path):
 @app.route('/', defaults={'path':''})
 @app.route('/<path:path>')
 def browse(path):
+    if SPA_DIR and not g.shared and path=='' and request.args.get('legacy')!='1' and not request.args.get('key'): return redirect('/_ui/')
     p = resolve(path)
 
     if p.is_file():
@@ -529,12 +540,14 @@ def create_token(path):
     return hmac.new(WRITE_KEY.encode(), ('create:'+path).encode(), hashlib.sha256).hexdigest()
 
 def valid_name(name):
-    if not name or name.startswith('.') or name in {'_settings','_create','_edit','_preview','_login','_logout','_manage','_shares','_trash'} or '/' in name or chr(92) in name or any(ord(c)<32 or ord(c)==127 for c in name) or len(name.encode())>255 or name.strip()!=name:
+    if not name or name.startswith('.') or name in {'_settings','_create','_edit','_preview','_login','_logout','_manage','_shares','_trash','_api','_ui'} or '/' in name or chr(92) in name or any(ord(c)<32 or ord(c)==127 for c in name) or len(name.encode())>255 or name.strip()!=name:
         abort(400, '无效文件名称')
     return name
 
 @app.errorhandler(HTTPException)
 def upload_http_error(error):
+    if request.path.startswith('/_api/'):
+        return jsonify(error=error.description), error.code
     if request.endpoint == 'create_item' and request.headers.get('Accept') == 'application/json':
         return jsonify(error=error.description), error.code
     return error
@@ -616,7 +629,9 @@ def login():
                 session.clear(); session.permanent=True; session['auth']=hashlib.sha256(ADMIN_HASH.encode()).hexdigest(); session['csrf']=secrets.token_urlsafe(32)
                 return redirect('/')
         error='用户名或密码错误'
-    else: error=''
+    else:
+        error=''
+        if SPA_DIR and request.args.get('legacy')!='1': return redirect('/_ui/login')
     if not csrf(): session['csrf']=secrets.token_urlsafe(32)
     return render_template_string(LOGIN_PAGE,error=error)
 
@@ -782,3 +797,24 @@ def trash_page():
                 c.execute('DELETE FROM trash WHERE id=?',(ident,)); return redirect(url_for('trash_page'))
             rows=c.execute('SELECT id,path,created FROM trash ORDER BY created DESC').fetchall()
     return page('回收站','<table><tr><th>项目</th><th>删除时间</th><th>操作</th></tr>{% for id,path,created in rows %}<tr><td>{{path}}</td><td>{{created}}</td><td><form method="post">'+TOKEN+'<input type="hidden" name="id" value="{{id}}"><button name="op" value="restore">恢复</button> <button name="op" value="purge" class="danger" onclick="return confirm(\'永久删除，无法恢复？\')">永久删除</button></form></td></tr>{% else %}<tr><td colspan="3">回收站为空</td></tr>{% endfor %}</table>',rows=[(i,p,datetime.fromtimestamp(t).isoformat(sep=" ",timespec="minutes")) for i,p,t in rows])
+
+
+# ---- Vue front end (built into ./web) and its JSON API (api.py) ----
+def _find_spa():
+    for d in (os.environ.get('PFB_WEB_DIR', ''), Path(__file__).resolve().parent / 'web'):
+        if d and (Path(d) / 'index.html').is_file(): return Path(d).resolve()
+    return None
+SPA_DIR = _find_spa()
+
+@app.route('/_ui/', defaults={'asset': ''})
+@app.route('/_ui/<path:asset>')
+def spa(asset):
+    if not SPA_DIR: abort(404)
+    target = (SPA_DIR / asset).resolve()
+    if asset and target.is_relative_to(SPA_DIR) and target.is_file():
+        response = send_file(target, conditional=True)
+        return response
+    return send_file(SPA_DIR / 'index.html')
+
+import api as _api
+app.register_blueprint(_api.bp)

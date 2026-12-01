@@ -20,3 +20,8 @@ data/
 backups/
 outputs/
 .DS_Store
+!frontend/.env.development
+!frontend/.env.production
+!frontend/.env.api
+!frontend/.env.mock
+node_modules/
