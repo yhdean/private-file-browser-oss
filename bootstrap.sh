@@ -18,6 +18,6 @@ fi
 echo "Private File Browser：$1"
 release_dir=$(mktemp -d)
 trap 'rm -rf -- "$release_dir"' EXIT
-curl -fsSL --retry 3 https://codeload.github.com/itjhDev/private-file-browser-oss/tar.gz/refs/heads/main -o "$release_dir/source.tar.gz"
+curl -fsSL --retry 3 https://codeload.github.com/yhdean/private-file-browser-oss/tar.gz/refs/heads/main -o "$release_dir/source.tar.gz"
 tar -xzf "$release_dir/source.tar.gz" --strip-components=1 -C "$release_dir"
 bash "$release_dir/setup.sh" "$@"

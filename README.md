@@ -1,5 +1,7 @@
 # Private File Browser 3.0
 
+> 基于 [itjhDev/private-file-browser-oss](https://github.com/itjhDev/private-file-browser-oss)，后端功能保持一致，前端以 Vue 3 重写。
+
 Ubuntu 私人文件管理器，提供账号登录、文件上传与整理、文本预览和编辑、回收站，以及带独立随机密钥和有效期的只读文件分享。
 
 | 项目 | 配置 |
@@ -93,7 +95,7 @@ sudo certbot renew --dry-run
 在 Ubuntu 终端执行以下命令。安装时会提示输入域名和已有的共享目录。
 
 ```bash
-f=$(mktemp) && curl -fsSL https://raw.githubusercontent.com/itjhDev/private-file-browser-oss/main/bootstrap.sh -o "$f" && sudo bash "$f"
+f=$(mktemp) && curl -fsSL https://raw.githubusercontent.com/yhdean/private-file-browser-oss/main/bootstrap.sh -o "$f" && sudo bash "$f"
 ```
 
 脚本自动识别首次安装或更新。更新默认沿用当前部署配置。
